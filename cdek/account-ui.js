@@ -44,7 +44,8 @@ export function initAccount() {
     get('logout').hidden = !user;
     get('account-balance').hidden = !user;
     get('account-balance').textContent = user ? `Осталось проверок: ${user.balance}` : '';
-    get('buy').hidden = !user;
+    get('buy').hidden = !user || !payments;
+    get('purchase-price').hidden = !payments;
     get('buy').disabled = paymentBusy;
     get('logout').disabled = busy || paymentBusy;
     refreshPayment.hidden = !user || !payments;
@@ -55,10 +56,11 @@ export function initAccount() {
     for (const hint of document.querySelectorAll('.check-credit')) {
       hint.hidden = !user;
       hint.textContent = !user ? '' : user.free ? 'Доступна бесплатная проверка.' :
-        user.balance ? `Доступно проверок: ${user.balance}.` : 'Доступных проверок нет.';
+        user.balance ? `Доступно проверок: ${user.balance}.` : payments ?
+          'Доступных проверок нет.' : 'Доступных проверок нет. Покупка пока недоступна.';
     }
     for (const button of document.querySelectorAll('.buy-check')) {
-      button.hidden = !user || user.balance > 0;
+      button.hidden = !user || user.balance > 0 || !payments;
       button.disabled = paymentBusy;
     }
   }
@@ -203,7 +205,8 @@ export function initAccount() {
         applyBalance(held);
         if (held.state !== 'held') {
           pending = undefined;
-          task.fail(held.state === 'insufficient' ? 'Доступных проверок нет. Купите одну проверку за 49 ₽.' :
+          task.fail(held.state === 'insufficient' ? (payments ? 'Доступных проверок нет. Купите одну проверку за 49 ₽.' :
+            'Доступных проверок нет. Покупка пока недоступна.') :
             'Резерв недоступен. Запустите проверку заново.');
           return;
         }
