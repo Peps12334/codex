@@ -6,6 +6,7 @@ export function initOrderForm(report, onChange) {
   const get = id => document.getElementById(id);
   const form = get('order-form');
   const results = get('order-results');
+  const all = results.querySelector('[value="all"]');
   const useReport = get('use-report');
   const mapping = get('mapping-template').content.firstElementChild.cloneNode(true);
   get('report-order-mapping').append(mapping);
@@ -78,6 +79,24 @@ export function initOrderForm(report, onChange) {
     if (focus) picker.input.focus();
   }
 
+  function drawRows() {
+    if (!result) return;
+    const body = get('order-rows');
+    body.replaceChildren();
+    const rows = all.checked ? result.records : result.records.filter(({ status }) =>
+      status === 'missing' || status === 'manual');
+    for (const { id, date, status, reason } of rows) {
+      const row = body.insertRow();
+      for (const value of [id || '—', date || '—', orderStatuses[status], reason]) row.insertCell().textContent = value;
+      row.cells[2].className = 'status ' + status;
+    }
+    if (!rows.length) {
+      const cell = body.insertRow().insertCell();
+      cell.colSpan = 4;
+      cell.textContent = 'Нет заказов, требующих внимания.';
+    }
+  }
+
   function showResult(next, reusesReport = false) {
     result = next;
     usesCurrentReport = reusesReport;
@@ -90,11 +109,8 @@ export function initOrderForm(report, onChange) {
       get('order-summary').append(card);
     }
     get('order-cutoff').textContent = 'Контрольная дата: ' + result.cutoff.split('-').reverse().join('.');
-    for (const { id, date, status, reason } of result.records) {
-      const row = get('order-rows').insertRow();
-      for (const value of [id || '—', date || '—', orderStatuses[status], reason]) row.insertCell().textContent = value;
-      row.cells[2].className = 'status ' + status;
-    }
+    all.checked = true;
+    drawRows();
     results.hidden = false;
     get('order-result-title').focus();
     onChange();
@@ -117,6 +133,17 @@ export function initOrderForm(report, onChange) {
   });
   get('cutoff').addEventListener('input', invalidate);
   addDetail();
+  results.querySelector('.filters').addEventListener('change', drawRows);
+  get('reset-orders').addEventListener('click', () => {
+    form.reset();
+    details.clear();
+    get('detail-pickers').replaceChildren();
+    detailCount = 0;
+    handover.update();
+    syncReport();
+    addDetail();
+    handover.input.focus();
+  });
 
   form.addEventListener('submit', event => {
     event.preventDefault();

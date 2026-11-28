@@ -18,7 +18,6 @@ section, form { padding: clamp(1rem, 3vw, 2rem); margin-bottom: 1rem; border: 1p
 .example, .result-heading { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: flex-start; gap: 1rem; }
 .result-heading > div { min-width: 0; overflow-wrap: anywhere; }
 .result-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
-.order-export { margin-top: 1rem; }
 .cutoff { margin: 1rem 0; }
 .cutoff label { display: block; font-weight: 700; }
 .cutoff input { display: block; max-width: 100%; margin-top: .4rem; padding: .45rem; font: inherit; color: inherit; border: 1px solid #95b2a6; border-radius: .35rem; }

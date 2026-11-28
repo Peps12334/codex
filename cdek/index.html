@@ -58,20 +58,27 @@
     </form>
 
     <section id="order-results" aria-labelledby="order-result-title" hidden>
-      <h2 id="order-result-title" tabindex="-1">Результат проверки заказов</h2>
-      <p id="order-cutoff"></p>
-      <p>«Найден в реестре» означает, что заказ включён в реестр. Поступление денег на счёт проверяется в сверке выплат.</p>
+      <div class="result-heading">
+        <div><h2 id="order-result-title" tabindex="-1">Результат проверки заказов</h2><p id="order-cutoff"></p></div>
+        <div class="result-actions">
+          <button id="export-orders" type="button">Скачать проверку заказов</button>
+          <button id="reset-orders" type="button" class="secondary">Новый заказ</button>
+        </div>
+      </div>
+      <p id="order-export-error" class="file-error" role="alert" hidden></p>
       <div class="summary" id="order-summary"></div>
+      <p>«Найден в реестре» означает, что заказ включён в реестр. Поступление денег на счёт проверяется в сверке выплат.</p>
+      <fieldset class="filters">
+        <legend>Показать строки</legend>
+        <label><input type="radio" name="order-filter" value="all" checked> Все</label>
+        <label><input type="radio" name="order-filter" value="attention"> Требуют внимания</label>
+      </fieldset>
       <div class="table-scroll order-table" tabindex="0" role="region" aria-label="Таблица проверки заказов">
         <table>
           <thead><tr><th scope="col">Номер накладной СДЭК</th><th scope="col">Дата вручения</th><th scope="col">Статус</th><th scope="col">Пояснение</th></tr></thead>
           <tbody id="order-rows"></tbody>
         </table>
       </div>
-      <div class="result-actions order-export">
-        <button id="export-orders" type="button">Скачать проверку заказов</button>
-      </div>
-      <p id="order-export-error" class="file-error" role="alert" hidden></p>
     </section>
 
     <section id="results" aria-labelledby="result-title" hidden>
