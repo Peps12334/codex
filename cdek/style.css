@@ -32,6 +32,14 @@ input[type=file] { display: block; max-width: 100%; font: inherit; }
 input::file-selector-button { font: inherit; font-weight: 650; border: 1px solid #95b2a6; background: white; padding: .4rem .6rem; margin-right: .5rem; border-radius: .35rem; cursor: pointer; }
 .selected { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: .65rem; overflow-wrap: anywhere; }
 .remove { padding: .15rem .5rem; }
+.mapping { min-width: 0; margin: 1rem 0 0; padding: .85rem; border: 1px solid #cbdad2; border-radius: .5rem; }
+.mapping legend { font-weight: 700; }
+.mapping .preview { margin-top: .75rem; }
+.preview td, .preview th { min-width: 0; max-width: 15rem; white-space: normal !important; overflow-wrap: anywhere; }
+.mapping-fields { display: grid; gap: .6rem; margin-top: .75rem; }
+.mapping-fields label { display: grid; gap: .2rem; font-weight: 650; }
+.mapping-fields select { width: 100%; min-width: 0; padding: .45rem; font: inherit; border: 1px solid #95b2a6; border-radius: .35rem; color: inherit; background: white; }
+.mapping-error, .file-error { color: #8b2a34; }
 .summary { grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
 .summary div { display: grid; gap: .2rem; border-radius: .55rem; padding: .85rem; font-weight: 650; }
 .summary strong { font-size: 1.75rem; line-height: 1; }

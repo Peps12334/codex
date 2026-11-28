@@ -44,7 +44,7 @@ async function readRows(file) {
   throw new Error('Выберите файл в формате XLSX или CSV.');
 }
 
-export async function readFile(file, kind) {
+export async function readTable(file) {
   try {
     let rows;
     try {
@@ -55,16 +55,31 @@ export async function readFile(file, kind) {
     }
     const [header, ...data] = rows.filter(row => row.cells.some(cell => clean(cell)));
     if (!header) throw new Error('Файл пуст. Выберите выгрузку с заголовками и данными.');
-    const columns = header.cells.map(clean);
-    const positions = templates[kind].map(name => columns.indexOf(name));
-    const missing = templates[kind].filter(name => columns.filter(column => column === name).length !== 1);
-    if (missing.length) throw new Error(`Добавьте или исправьте колонки по шаблону: ${missing.join(', ')}.`);
     if (!data.length) throw new Error('Добавьте хотя бы одну строку данных под заголовками.');
-    return data.map(({ cells, line }) => {
-      const [id, date, amount] = positions.map(index => clean(cells[index]));
-      return { id, date, amount: kopecks(amount), line };
-    });
+    const width = data.reduce((max, row) => Math.max(max, row.cells.length), header.cells.length);
+    if (width < 3) throw new Error('Добавьте в выгрузку три отдельные колонки: номер платежа, дату и сумму.');
+    return { columns: Array.from({ length: width }, (_, index) => clean(header.cells[index])), data };
   } catch (error) {
     throw new Error(`«${file.name}». ${error.message}`, { cause: error });
   }
+}
+
+export function detectColumns(columns, kind) {
+  return templates[kind].map(name => {
+    const index = columns.indexOf(name);
+    return index === columns.lastIndexOf(name) ? index : -1;
+  });
+}
+
+export function validColumns(positions, width) {
+  return positions.length === 3 && new Set(positions).size === 3 &&
+    positions.every(index => Number.isInteger(index) && index >= 0 && index < width);
+}
+
+export function normalizeRows({ columns, data }, positions) {
+  if (!validColumns(positions, columns.length)) throw new Error('Выберите три разные колонки.');
+  return data.map(({ cells, line }) => {
+    const [id, date, amount] = positions.map(index => clean(cells[index]));
+    return { id, date, amount: kopecks(amount), line };
+  });
 }

@@ -60,6 +60,17 @@
       <p class="columns"></p>
       <input type="file" accept=".xlsx,.csv">
       <div class="selected" hidden><span class="filename"></span><button type="button" class="remove secondary">Убрать</button></div>
+      <p class="file-progress" role="status" hidden>Читаем файл…</p>
+      <p class="file-error" role="alert" hidden></p>
+      <fieldset class="mapping" hidden>
+        <legend>Выберите колонки файла</legend>
+        <p>Проверьте заголовки и первые строки перед сверкой.</p>
+        <div class="table-scroll preview" tabindex="0" role="region" aria-label="Предпросмотр файла">
+          <table><thead></thead><tbody></tbody></table>
+        </div>
+        <div class="mapping-fields"></div>
+        <p class="mapping-error" role="status" hidden>Выберите разные колонки для номера, даты и суммы.</p>
+      </fieldset>
     </div>
   </template>
   <script type="module" src="/main.js"></script>
