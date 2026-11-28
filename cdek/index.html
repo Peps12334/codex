@@ -87,6 +87,30 @@
       <p id="order-error" class="file-error" role="alert" hidden></p>
     </form>
 
+    <section id="results" aria-labelledby="result-title" hidden>
+      <div class="result-heading">
+        <div><h2 id="result-title" tabindex="-1">Результат сверки</h2><p id="sources"></p></div>
+        <div class="result-actions">
+          <button id="export-excel" type="button">Скачать отчёт Excel</button>
+          <button id="reset" type="button" class="secondary">Новая сверка</button>
+        </div>
+      </div>
+      <p id="export-error" class="file-error" role="alert" hidden></p>
+      <div class="summary" id="summary"></div>
+      <p id="bank-note" hidden></p>
+      <fieldset class="filters">
+        <legend>Показать строки</legend>
+        <label><input type="radio" name="filter" value="all" checked> Все</label>
+        <label><input type="radio" name="filter" value="attention"> Требуют внимания</label>
+      </fieldset>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Таблица результатов">
+        <table>
+          <thead><tr><th scope="col">Статус</th><th scope="col">Номер платежа</th><th scope="col">Дата выплаты</th><th scope="col">Дата поступления</th><th scope="col">К перечислению</th><th scope="col">В банке</th><th scope="col">Разница</th><th scope="col">Причина</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section id="order-results" aria-labelledby="order-result-title" hidden>
       <div class="result-heading">
         <div><h2 id="order-result-title" tabindex="-1">Результат проверки заказов</h2><p id="order-cutoff"></p></div>
@@ -111,29 +135,6 @@
       </div>
     </section>
 
-    <section id="results" aria-labelledby="result-title" hidden>
-      <div class="result-heading">
-        <div><h2 id="result-title" tabindex="-1">Результат сверки</h2><p id="sources"></p></div>
-        <div class="result-actions">
-          <button id="export-excel" type="button">Скачать отчёт Excel</button>
-          <button id="reset" type="button" class="secondary">Новая сверка</button>
-        </div>
-      </div>
-      <p id="export-error" class="file-error" role="alert" hidden></p>
-      <div class="summary" id="summary"></div>
-      <p id="bank-note" hidden></p>
-      <fieldset class="filters">
-        <legend>Показать строки</legend>
-        <label><input type="radio" name="filter" value="all" checked> Все</label>
-        <label><input type="radio" name="filter" value="attention"> Требуют внимания</label>
-      </fieldset>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Таблица результатов">
-        <table>
-          <thead><tr><th scope="col">Статус</th><th scope="col">Номер платежа</th><th scope="col">Дата выплаты</th><th scope="col">Дата поступления</th><th scope="col">К перечислению</th><th scope="col">В банке</th><th scope="col">Разница</th><th scope="col">Причина</th></tr></thead>
-          <tbody id="rows"></tbody>
-        </table>
-      </div>
-    </section>
     <section class="price" aria-labelledby="price-title">
       <h2 id="price-title">Цена</h2>
       <p>Демо бесплатно. Первая проверка своих файлов бесплатно после входа. Следующие — 49 ₽ за проверку.</p>
