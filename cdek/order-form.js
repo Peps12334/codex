@@ -2,7 +2,7 @@ import { detectColumns, readTable, validColumns } from './files.js';
 import { columnControls, createPicker } from './picker.js';
 import { calendarDate, checkOrders, handoverHeadings, invoiceHeading, orderDemoFiles, orderStatuses } from './orders.js';
 
-export function initOrderForm(report, onChange) {
+export function initOrderForm(report, runCheck, onChange) {
   const get = id => document.getElementById(id);
   const form = get('order-form');
   const results = get('order-results');
@@ -19,11 +19,13 @@ export function initOrderForm(report, onChange) {
   let revision = 0;
   let result;
   let usesCurrentReport = false;
+  let ownResult = false;
 
   function invalidate() {
     revision++;
     result = undefined;
     usesCurrentReport = false;
+    ownResult = false;
     results.hidden = true;
     get('order-rows').replaceChildren();
     get('order-summary').replaceChildren();
@@ -97,9 +99,11 @@ export function initOrderForm(report, onChange) {
     }
   }
 
-  function showResult(next, reusesReport = false) {
+  function showResult(next, reusesReport = false, own = false) {
+    get('order-summary').replaceChildren();
     result = next;
     usesCurrentReport = reusesReport;
+    ownResult = own;
     for (const [status, title] of Object.entries(orderStatuses)) {
       const card = document.createElement('div');
       const count = document.createElement('strong');
@@ -147,7 +151,8 @@ export function initOrderForm(report, onChange) {
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    invalidate();
+    if (result && ownResult) return get('order-result-title').focus();
+    get('order-error').hidden = true;
     try {
       const issues = [];
       const registers = [];
@@ -171,7 +176,20 @@ export function initOrderForm(report, onChange) {
       }
       if (!registers.length && !useReport.checked && !selected.length) issues.push('Добавьте детальный реестр с номерами накладных.');
       if (issues.length) throw new Error(issues.join(' '));
-      showResult(checkOrders(source(handover), registers, cutoff), useReport.checked);
+      for (const { name, table, positions } of registers) {
+        if (!table.data.some(({ cells }) => String(cells[positions[0]] ?? '').trim())) {
+          throw new Error(`В выбранной колонке файла «${name}» нет номеров накладных. Укажите другую колонку или добавьте детальный реестр.`);
+        }
+      }
+      const current = revision;
+      const handed = source(handover);
+      const reuse = useReport.checked;
+      runCheck({
+        current: () => revision === current,
+        calculate: () => checkOrders(handed, registers, cutoff),
+        show: next => showResult(next, reuse, true),
+        fail,
+      });
     } catch (error) {
       fail(error.message);
     }

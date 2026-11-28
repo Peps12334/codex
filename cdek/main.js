@@ -5,6 +5,7 @@ import { initOrderForm } from './order-form.js';
 import { buildReport, reportFilename } from './export.js';
 import { demoFile } from './demo.js';
 import { reconcile, statuses } from './reconcile.js';
+import { initAccount } from './account-ui.js';
 
 const get = id => document.getElementById(id);
 const kinds = { report: 'Отчёт о выплатах СДЭК', bank: 'Выписка банка' };
@@ -15,12 +16,14 @@ const results = get('results');
 const all = document.querySelector('[name="filter"][value="all"]');
 const integer = new Intl.NumberFormat('ru-RU');
 let comparison;
+let ownResult = false;
 let orderForm;
 const exportButton = get('export-excel');
 const exportError = get('export-error');
 const orderExportButton = get('export-orders');
 const orderExportError = get('order-export-error');
 let revision = 0;
+const runCheck = initAccount();
 
 function money(value) {
   if (value == null) return '—';
@@ -33,6 +36,7 @@ function money(value) {
 function clearResult() {
   revision++;
   comparison = undefined;
+  ownResult = false;
   exportError.hidden = true;
   results.hidden = true;
   get('error').hidden = true;
@@ -56,7 +60,7 @@ for (const [kind, title] of Object.entries(kinds)) {
   get('uploads').append(inputs[kind].element);
 }
 
-orderForm = initOrderForm(inputs.report, () => {
+orderForm = initOrderForm(inputs.report, runCheck, () => {
   exportError.hidden = true;
   orderExportError.hidden = true;
 });
@@ -124,9 +128,10 @@ function drawRows() {
   }
 }
 
-function run(report, bank, names) {
+function showPayouts(result, names, own = false) {
   clearResult();
-  comparison = reconcile(report, bank);
+  comparison = result;
+  ownResult = own;
   for (const [status, title] of Object.entries(statuses)) {
     const card = document.createElement('div');
     const count = document.createElement('strong');
@@ -158,7 +163,7 @@ demo.addEventListener('click', async () => {
     const tables = await Promise.all(files.map((file, index) => readTable(file, templates[keys[index]])));
     if (revision !== initialRevision) return;
     const records = tables.map((table, index) => normalizeRows(table, detectColumns(table.columns, templates[keys[index]])));
-    run(...records, files.map(file => file.name));
+    showPayouts(reconcile(...records), files.map(file => file.name));
   } catch (error) {
     if (revision !== initialRevision) return;
     get('error').hidden = false;
@@ -171,9 +176,21 @@ demo.addEventListener('click', async () => {
 get('upload').addEventListener('submit', event => {
   event.preventDefault();
   if (submit.disabled) return;
+  if (comparison && ownResult) return get('result-title').focus();
   const states = Object.values(inputs);
-  run(...states.map(({ table, positions }) => normalizeRows(table, positions)),
-    states.map(({ input }) => input.files[0].name));
+  const records = states.map(({ table, positions }) => normalizeRows(table, positions));
+  const names = states.map(({ input }) => input.files[0].name);
+  const current = revision;
+  get('error').hidden = true;
+  runCheck({
+    current: () => revision === current,
+    calculate: () => reconcile(...records),
+    show: result => showPayouts(result, names, true),
+    fail: message => {
+      get('error').textContent = message;
+      get('error').hidden = false;
+    },
+  });
 });
 results.querySelector('.filters').addEventListener('change', drawRows);
 get('reset').addEventListener('click', () => {

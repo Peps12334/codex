@@ -8,9 +8,38 @@
 <body>
   <main>
     <header>
-      <h1>Сверка выплат СДЭК</h1>
+      <div class="result-heading">
+        <h1>Сверка выплат СДЭК</h1>
+        <div class="result-actions account-actions">
+          <button id="login" type="button" class="secondary">Войти</button>
+          <span id="account-balance" hidden></span>
+          <button id="buy" type="button" class="secondary" hidden>Купить проверку</button>
+          <button id="logout" type="button" class="secondary" hidden>Выйти</button>
+        </div>
+      </div>
       <p>Выберите отчёт СДЭК и выписку банка. Сервис покажет, какие суммы совпали и что нужно проверить.</p>
     </header>
+    <dialog id="login-dialog" aria-labelledby="login-title">
+      <form id="login-form">
+        <div class="result-heading"><h2 id="login-title">Войти по email</h2><button id="close-login" type="button" class="secondary">Закрыть</button></div>
+        <p>Отправим одноразовый код. Выбранные файлы останутся в этой вкладке.</p>
+        <label>Электронная почта<input id="login-email" type="email" autocomplete="email" required></label>
+        <label id="code-field" hidden>Код из письма<input id="login-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label>
+        <p id="login-note" role="status"></p>
+        <div class="result-actions">
+          <button id="login-submit">Отправить код</button>
+          <button id="resend-code" type="button" class="secondary" hidden>Отправить снова</button>
+        </div>
+      </form>
+    </dialog>
+    <section id="account-panel" aria-label="Состояние аккаунта" hidden>
+      <p id="account-note" role="status"></p>
+      <div class="result-actions">
+        <a id="checkout-link" target="_blank" rel="noopener noreferrer" hidden>Открыть тестовую оплату 49 ₽</a>
+        <button id="refresh-payment" type="button" class="secondary" hidden>Обновить статус оплаты</button>
+        <button id="retry-check" type="button" class="secondary" hidden>Повторить подтверждение проверки</button>
+      </div>
+    </section>
 
     <form id="upload">
       <div class="result-heading">
@@ -22,6 +51,8 @@
       </div>
       <div class="uploads" id="uploads"></div>
       <button id="submit" disabled>Сверить выплаты</button>
+      <p class="check-credit" hidden></p>
+      <button class="buy-check secondary" type="button" hidden>Купить 1 проверку за 49 ₽</button>
     </form>
     <p id="error" role="alert" hidden></p>
     <p id="progress" role="status" hidden>Читаем файлы…</p>
@@ -50,6 +81,8 @@
         <p id="cutoff-help">Выберите дату с учётом срока перечисления по вашему договору.</p>
       </div>
       <button>Проверить заказы</button>
+      <p class="check-credit" hidden></p>
+      <button class="buy-check secondary" type="button" hidden>Купить 1 проверку за 49 ₽</button>
       <p id="order-error" class="file-error" role="alert" hidden></p>
     </form>
 
@@ -102,8 +135,7 @@
     </section>
     <section class="price" aria-labelledby="price-title">
       <h2 id="price-title">Цена</h2>
-      <p>Первая сверка бесплатна. Каждая следующая — 49 ₽ за сверку.</p>
-      <p>В прототипе оплата пока не взимается.</p>
+      <p>Демо бесплатно. Первая проверка своих файлов бесплатно после входа. Следующие — 49 ₽ за проверку.</p>
     </section>
   </main>
   <template id="picker">
