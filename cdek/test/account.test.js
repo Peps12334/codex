@@ -51,7 +51,7 @@ test('OTP, reservations, and verified test purchases', async t => {
     }
     if (path.endsWith('/otp')) return json({});
     if (path.endsWith('/verify')) {
-      if (body.token !== '654321' || !users[body.email]) return new Response(null, { status: 400 });
+      if (body.token !== '654321' && body.token !== '87654321' || !users[body.email]) return new Response(null, { status: 400 });
       assert.equal(body.type, 'email');
       return json({ user: { id: users[body.email], email: body.email, email_confirmed_at: '2026-11-28' } });
     }
@@ -104,7 +104,7 @@ test('OTP, reservations, and verified test purchases', async t => {
   assert.equal((await login('blocked@example.test', '000000')).status, 429);
   const a = await login('one@example.test');
   const a2 = await login('one@example.test');
-  const b = await login('two@example.test');
+  const b = await login('two@example.test', '87654321');
   for (const loginResult of [a, a2, b]) {
     assert.equal(loginResult.status, 200);
     assert.match(loginResult.cookie, /HttpOnly; SameSite=Lax; Max-Age=604800; Secure/);

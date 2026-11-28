@@ -109,7 +109,7 @@ export function createAccountHandler({ env = process.env, request = fetch } = {}
       if (action === 'send' || action === 'verify') {
         const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
         if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(400, 'Укажите корректный email.');
-        if (action === 'verify' && (typeof body.code !== 'string' || !/^\d{6}$/.test(body.code))) fail(400, 'Введите шесть цифр из письма.');
+        if (action === 'verify' && (typeof body.code !== 'string' || !/^\d{6,10}$/.test(body.code))) fail(400, 'Введите цифровой код из письма.');
         await limit(req, email, action);
         if (action === 'send') {
           await auth('otp', { email, create_user: true });

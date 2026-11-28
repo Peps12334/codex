@@ -24,7 +24,7 @@
         <div class="result-heading"><h2 id="login-title">Войти по email</h2><button id="close-login" type="button" class="secondary">Закрыть</button></div>
         <p>Отправим одноразовый код. Выбранные файлы останутся в этой вкладке.</p>
         <label>Электронная почта<input id="login-email" type="email" autocomplete="email" required></label>
-        <label id="code-field" hidden>Код из письма<input id="login-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label>
+        <label id="code-field" hidden>Код из письма<input id="login-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10"></label>
         <p id="login-note" role="status"></p>
         <div class="result-actions">
           <button id="login-submit">Отправить код</button>
