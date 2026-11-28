@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сверка выплат СДЭК</title>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Сверка выплат СДЭК</h1>
+      <p>Выберите отчёт СДЭК и выписку банка. Сервис покажет, какие суммы совпали и что нужно проверить.</p>
+    </header>
+
+    <section class="example" aria-labelledby="demo-title">
+      <div>
+        <h2 id="demo-title">Попробовать на примере</h2>
+        <p>Пять выплат с типичными результатами сверки.</p>
+        <div class="links"><a id="demo-report" download>Скачать отчёт CSV</a><a id="demo-bank" download>Скачать выписку CSV</a></div>
+      </div>
+      <button id="demo" type="button" class="secondary">Запустить демо</button>
+    </section>
+
+    <form id="upload">
+      <h2>Файлы для сверки</h2>
+      <p>Возьмите файлы за один период. Поддерживаются XLSX (первый лист) и CSV в UTF-8 (разделитель «;» или «,»). Данные обрабатываются в этой вкладке.</p>
+      <div class="uploads" id="uploads"></div>
+      <button id="submit" disabled>Сверить выплаты</button>
+    </form>
+    <p id="error" role="alert" hidden></p>
+    <p id="progress" role="status" hidden>Читаем файлы…</p>
+
+    <section id="results" aria-labelledby="result-title" hidden>
+      <div class="result-heading">
+        <div><h2 id="result-title" tabindex="-1">Результат сверки</h2><p id="sources"></p></div>
+        <button id="reset" class="secondary">Новая сверка</button>
+      </div>
+      <div class="summary" id="summary"></div>
+      <p id="bank-note" hidden></p>
+      <fieldset class="filters">
+        <legend>Показать строки</legend>
+        <label><input type="radio" name="filter" value="all" checked> Все</label>
+        <label><input type="radio" name="filter" value="attention"> Требуют внимания</label>
+      </fieldset>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Таблица результатов">
+        <table>
+          <thead><tr><th scope="col">Статус</th><th scope="col">Номер платежа</th><th scope="col">Дата выплаты</th><th scope="col">Дата поступления</th><th scope="col">К перечислению</th><th scope="col">В банке</th><th scope="col">Разница</th><th scope="col">Причина</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="price" aria-labelledby="price-title">
+      <h2 id="price-title">Цена</h2>
+      <p>Первая сверка бесплатно. Планируемая подписка — 490 ₽/мес. за повторные сверки и историю. В прототипе все проверки бесплатны.</p>
+    </section>
+  </main>
+  <template id="picker">
+    <div class="picker">
+      <label></label>
+      <p class="columns"></p>
+      <input type="file" accept=".xlsx,.csv">
+      <div class="selected" hidden><span class="filename"></span><button type="button" class="remove secondary">Убрать</button></div>
+    </div>
+  </template>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
