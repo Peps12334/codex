@@ -76,7 +76,16 @@ export function initAccount() {
     get('login-submit').textContent = 'Отправить код';
     code.required = false;
     code.value = '';
+    get('use-existing-code').hidden = false;
     loginNote.textContent = '';
+  }
+  function openCode() {
+    get('code-field').hidden = get('resend-code').hidden = false;
+    get('use-existing-code').hidden = true;
+    get('login-submit').textContent = 'Войти';
+    code.required = true;
+    code.value = '';
+    code.focus();
   }
   async function signIn(action) {
     const button = get('login-submit');
@@ -87,12 +96,8 @@ export function initAccount() {
     try {
       const data = await api({ action, email: email.value, ...(action === 'verify' ? { code: code.value } : {}) });
       if (action === 'send') {
-        get('code-field').hidden = resend.hidden = false;
-        code.required = true;
-        code.value = '';
-        button.textContent = 'Войти';
+        openCode();
         loginNote.textContent = 'Код отправлен. Проверьте почту.';
-        code.focus();
       } else {
         user = data.user;
         payments = data.payments;
@@ -112,6 +117,9 @@ export function initAccount() {
   }
   get('login').addEventListener('click', openLogin);
   get('close-login').addEventListener('click', () => dialog.close());
+  get('use-existing-code').addEventListener('click', () => {
+    if (email.reportValidity()) openCode();
+  });
   email.addEventListener('input', clearCode);
   loginForm.addEventListener('submit', event => {
     event.preventDefault();
