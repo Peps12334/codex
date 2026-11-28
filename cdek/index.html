@@ -12,18 +12,14 @@
       <p>Выберите отчёт СДЭК и выписку банка. Сервис покажет, какие суммы совпали и что нужно проверить.</p>
     </header>
 
-    <section class="example" aria-labelledby="demo-title">
-      <div>
-        <h2 id="demo-title">Попробовать на примере</h2>
-        <p>Пять выплат с типичными результатами сверки.</p>
-        <div class="links"><a id="demo-report" download>Скачать отчёт CSV</a><a id="demo-bank" download>Скачать выписку CSV</a></div>
-      </div>
-      <button id="demo" type="button" class="secondary">Запустить демо</button>
-    </section>
-
     <form id="upload">
-      <h2>Файлы для сверки</h2>
-      <p>Возьмите файлы за один период. Поддерживаются XLSX (первый лист) и CSV в UTF-8 (разделитель «;» или «,»). Данные обрабатываются в этой вкладке.</p>
+      <div class="result-heading">
+        <div>
+          <h2>Файлы для сверки</h2>
+          <p>Возьмите файлы за один период. Поддерживаются XLSX (первый лист) и CSV в UTF-8 (разделитель «;» или «,»). Данные обрабатываются в этой вкладке.</p>
+        </div>
+        <button id="demo" type="button" class="secondary">Запустить демо сверки</button>
+      </div>
       <div class="uploads" id="uploads"></div>
       <button id="submit" disabled>Сверить выплаты</button>
     </form>
@@ -106,7 +102,8 @@
     </section>
     <section class="price" aria-labelledby="price-title">
       <h2 id="price-title">Цена</h2>
-      <p>Первая сверка бесплатно. Планируемая подписка — 490 ₽/мес. за повторные сверки и историю. В прототипе все проверки бесплатны.</p>
+      <p>Первая сверка бесплатна. Каждая следующая — 49 ₽ за сверку.</p>
+      <p>В прототипе оплата пока не взимается.</p>
     </section>
   </main>
   <template id="picker">

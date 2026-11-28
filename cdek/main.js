@@ -54,10 +54,6 @@ for (const [kind, title] of Object.entries(kinds)) {
     },
   });
   get('uploads').append(inputs[kind].element);
-  const sample = demoFile(kind);
-  const link = get('demo-' + kind);
-  link.href = URL.createObjectURL(sample);
-  link.download = sample.name;
 }
 
 orderForm = initOrderForm(inputs.report, () => {

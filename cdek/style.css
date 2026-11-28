@@ -15,16 +15,13 @@ h2 { font-size: 1.4rem; letter-spacing: -.025em; line-height: 1.2; }
 p { color: #435b54; max-width: 75ch; margin-top: .55rem; }
 header p { font-size: 1.125rem; }
 section, form { padding: clamp(1rem, 3vw, 2rem); margin-bottom: 1rem; border: 1px solid #cbdad2; border-radius: .9rem; background: white; }
-.example, .result-heading { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: flex-start; gap: 1rem; }
+.result-heading { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: flex-start; gap: 1rem; }
 .result-heading > div { min-width: 0; overflow-wrap: anywhere; }
 .result-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .cutoff { margin: 1rem 0; }
 .cutoff label { display: block; font-weight: 700; }
 .cutoff input { display: block; max-width: 100%; margin-top: .4rem; padding: .45rem; font: inherit; color: inherit; border: 1px solid #95b2a6; border-radius: .35rem; }
 .remove-register { margin-top: .65rem; }
-.example { background: #e2f0e7; }
-.links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .75rem; }
-a { color: #155a44; text-underline-offset: .2em; }
 button { font: inherit; font-weight: 650; cursor: pointer; padding: .65rem 1rem; border-radius: .45rem; border: 1px solid transparent; background: #14634a; color: white; }
 button.secondary { background: white; color: #174b3c; border-color: #95b2a6; }
 button:disabled { cursor: default; opacity: .55; }
