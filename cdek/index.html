@@ -30,11 +30,56 @@
     <p id="error" role="alert" hidden></p>
     <p id="progress" role="status" hidden>Читаем файлы…</p>
 
+    <form id="order-form" novalidate>
+      <div class="result-heading">
+        <div>
+          <h2>Проверить вручённые заказы</h2>
+          <p>Узнайте, какие вручённые заказы с оплатой при получении ещё не найдены в загруженных реестрах СДЭК.</p>
+        </div>
+        <button id="order-demo" type="button" class="secondary">Запустить демо заказов</button>
+      </div>
+      <div id="handover-picker" class="uploads"></div>
+      <p>Загрузите список только вручённых заказов с оплатой при получении. Даты принимаются в форматах ДД.ММ.ГГГГ, ГГГГ-ММ-ДД и как даты Excel.</p>
+      <fieldset class="filters">
+        <legend>Где искать номера накладных</legend>
+        <label><input id="use-report" type="checkbox"> Использовать отчёт о выплатах, выбранный выше</label>
+        <p id="report-order-note" hidden></p>
+      </fieldset>
+      <div id="report-order-mapping"></div>
+      <div id="detail-pickers" class="uploads"></div>
+      <button id="add-register" type="button" class="secondary">Добавить детальный реестр</button>
+      <div class="cutoff">
+        <label for="cutoff">Проверить заказы, вручённые по эту дату включительно</label>
+        <input id="cutoff" type="date" aria-describedby="cutoff-help">
+        <p id="cutoff-help">Выберите дату с учётом срока перечисления по вашему договору.</p>
+      </div>
+      <button>Проверить заказы</button>
+      <p id="order-error" class="file-error" role="alert" hidden></p>
+    </form>
+
+    <section id="order-results" aria-labelledby="order-result-title" hidden>
+      <h2 id="order-result-title" tabindex="-1">Результат проверки заказов</h2>
+      <p id="order-cutoff"></p>
+      <p>«Найден в реестре» означает, что заказ включён в реестр. Поступление денег на счёт проверяется в сверке выплат.</p>
+      <p>Эти строки попадут на лист «Проверка заказов» в Excel-отчёте по выплатам.</p>
+      <div class="summary" id="order-summary"></div>
+      <div class="table-scroll order-table" tabindex="0" role="region" aria-label="Таблица проверки заказов">
+        <table>
+          <thead><tr><th scope="col">Номер накладной СДЭК</th><th scope="col">Дата вручения</th><th scope="col">Статус</th><th scope="col">Пояснение</th></tr></thead>
+          <tbody id="order-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section id="results" aria-labelledby="result-title" hidden>
       <div class="result-heading">
         <div><h2 id="result-title" tabindex="-1">Результат сверки</h2><p id="sources"></p></div>
-        <button id="reset" class="secondary">Новая сверка</button>
+        <div class="result-actions">
+          <button id="export-excel" type="button">Скачать отчёт Excel</button>
+          <button id="reset" type="button" class="secondary">Новая сверка</button>
+        </div>
       </div>
+      <p id="export-error" class="file-error" role="alert" hidden></p>
       <div class="summary" id="summary"></div>
       <p id="bank-note" hidden></p>
       <fieldset class="filters">
@@ -69,9 +114,19 @@
           <table><thead></thead><tbody></tbody></table>
         </div>
         <div class="mapping-fields"></div>
-        <p class="mapping-error" role="status" hidden>Выберите разные колонки для номера, даты и суммы.</p>
+        <p class="mapping-error" role="status" hidden>Укажите отдельную колонку для каждого поля.</p>
       </fieldset>
     </div>
+  </template>
+  <template id="mapping-template">
+    <fieldset class="mapping" hidden>
+      <legend>Колонка с накладными в отчёте о выплатах</legend>
+      <div class="table-scroll preview" tabindex="0" role="region" aria-label="Предпросмотр отчёта о выплатах">
+        <table><thead></thead><tbody></tbody></table>
+      </div>
+      <div class="mapping-fields"></div>
+      <p class="mapping-error" role="status" hidden>Укажите отдельную колонку для каждого поля.</p>
+    </fieldset>
   </template>
   <script type="module" src="/main.js"></script>
 </body>

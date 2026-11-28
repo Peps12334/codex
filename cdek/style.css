@@ -16,6 +16,12 @@ p { color: #435b54; max-width: 75ch; margin-top: .55rem; }
 header p { font-size: 1.125rem; }
 section, form { padding: clamp(1rem, 3vw, 2rem); margin-bottom: 1rem; border: 1px solid #cbdad2; border-radius: .9rem; background: white; }
 .example, .result-heading { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: flex-start; gap: 1rem; }
+.result-heading > div { min-width: 0; overflow-wrap: anywhere; }
+.result-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.cutoff { margin: 1rem 0; }
+.cutoff label { display: block; font-weight: 700; }
+.cutoff input { display: block; max-width: 100%; margin-top: .4rem; padding: .45rem; font: inherit; color: inherit; border: 1px solid #95b2a6; border-radius: .35rem; }
+.remove-register { margin-top: .65rem; }
 .example { background: #e2f0e7; }
 .links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .75rem; }
 a { color: #155a44; text-underline-offset: .2em; }
@@ -47,6 +53,10 @@ input::file-selector-button { font: inherit; font-weight: 650; border: 1px solid
 .different { color: #843b10; background: #fff0dc; }
 .missing { color: #8b2a34; background: #fae8eb; }
 .manual { color: #3f417b; background: #edecfb; }
+.found { color: #13533c; background: #e4f4ea; }
+.later { color: #3f514a; background: #eaf0ec; }
+.order-table td:nth-child(3) { min-width: 12rem; white-space: normal; }
+.order-table td:last-child { white-space: normal; overflow-wrap: anywhere; }
 .filters { border: 0; padding: 0; margin: 1rem 0; }
 .filters legend { font-weight: 650; margin-bottom: .25rem; }
 .filters label { display: inline-block; margin-right: 1rem; }

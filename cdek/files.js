@@ -44,7 +44,7 @@ async function readRows(file) {
   throw new Error('Выберите файл в формате XLSX или CSV.');
 }
 
-export async function readTable(file) {
+export async function readTable(file, required = templates.report) {
   try {
     let rows;
     try {
@@ -57,29 +57,31 @@ export async function readTable(file) {
     if (!header) throw new Error('Файл пуст. Выберите выгрузку с заголовками и данными.');
     if (!data.length) throw new Error('Добавьте хотя бы одну строку данных под заголовками.');
     const width = data.reduce((max, row) => Math.max(max, row.cells.length), header.cells.length);
-    if (width < 3) throw new Error('Добавьте в выгрузку три отдельные колонки: номер платежа, дату и сумму.');
+    if (width < required.length) throw new Error(`Добавьте отдельные колонки: ${required.join(', ')}.`);
     return { columns: Array.from({ length: width }, (_, index) => clean(header.cells[index])), data };
   } catch (error) {
     throw new Error(`«${file.name}». ${error.message}`, { cause: error });
   }
 }
 
-export function detectColumns(columns, kind) {
-  return templates[kind].map(name => {
+export function detectColumns(columns, headings) {
+  return headings.map(name => {
     const index = columns.indexOf(name);
     return index === columns.lastIndexOf(name) ? index : -1;
   });
 }
 
-export function validColumns(positions, width) {
-  return positions.length === 3 && new Set(positions).size === 3 &&
+export function validColumns(positions, width, count = 3) {
+  return positions.length === count && new Set(positions).size === count &&
     positions.every(index => Number.isInteger(index) && index >= 0 && index < width);
 }
 
-export function normalizeRows({ columns, data }, positions) {
-  if (!validColumns(positions, columns.length)) throw new Error('Выберите три разные колонки.');
-  return data.map(({ cells, line }) => {
-    const [id, date, amount] = positions.map(index => clean(cells[index]));
-    return { id, date, amount: kopecks(amount), line };
-  });
+export function selectColumns({ columns, data }, positions, count) {
+  if (!validColumns(positions, columns.length, count)) throw new Error('Укажите отдельную колонку для каждого поля.');
+  return data.map(({ cells, line }) => ({ values: positions.map(index => clean(cells[index])), line }));
+}
+
+export function normalizeRows(table, positions) {
+  return selectColumns(table, positions, 3).map(({ values: [id, date, amount], line }) =>
+    ({ id, date, amount: kopecks(amount), line }));
 }

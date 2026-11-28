@@ -1,5 +1,8 @@
 import './style.css';
-import { detectColumns, normalizeRows, readTable, templates, validColumns } from './files.js';
+import { detectColumns, normalizeRows, readTable, templates } from './files.js';
+import { createPicker } from './picker.js';
+import { initOrderForm } from './order-form.js';
+import { buildReport, reportFilename } from './export.js';
 import { demoFile } from './demo.js';
 import { reconcile, statuses } from './reconcile.js';
 
@@ -12,6 +15,9 @@ const results = get('results');
 const all = document.querySelector('[name="filter"][value="all"]');
 const integer = new Intl.NumberFormat('ru-RU');
 let comparison;
+let orderForm;
+const exportButton = get('export-excel');
+const exportError = get('export-error');
 let revision = 0;
 
 function money(value) {
@@ -25,6 +31,7 @@ function money(value) {
 function clearResult() {
   revision++;
   comparison = undefined;
+  exportError.hidden = true;
   results.hidden = true;
   get('error').hidden = true;
   get('rows').replaceChildren();
@@ -33,113 +40,54 @@ function clearResult() {
   get('bank-note').textContent = '';
 }
 
-function updateSubmit() {
-  submit.disabled = !Object.values(inputs).every(({ table, positions }) =>
-    table && validColumns(positions, table.columns.length));
-}
-
-function showMapping(state, kind) {
-  const { columns, data } = state.table;
-  const labels = columns.map((name, index) => `${index + 1}. ${name || 'Без заголовка'}`);
-  const mapping = state.mapping;
-  const table = mapping.querySelector('table');
-  const headings = table.tHead.insertRow();
-  for (const label of labels) {
-    const cell = document.createElement('th');
-    cell.scope = 'col';
-    cell.textContent = label;
-    headings.append(cell);
-  }
-  for (const { cells } of data.slice(0, 3)) {
-    const row = table.tBodies[0].insertRow();
-    for (const index of columns.keys()) row.insertCell().textContent = cells[index] ?? '—';
-  }
-  const fieldNames = ['Номер платёжного поручения', templates[kind][1], templates[kind][2]];
-  fieldNames.forEach((name, field) => {
-    const label = document.createElement('label');
-    const select = document.createElement('select');
-    label.textContent = name;
-    select.add(new Option('Выберите колонку', '-1'));
-    labels.forEach((text, index) => select.add(new Option(text, index)));
-    select.value = state.positions[field];
-    select.addEventListener('change', () => {
-      clearResult();
-      state.positions[field] = Number(select.value);
-      mapping.querySelector('.mapping-error').hidden = state.positions.includes(-1) ||
-        validColumns(state.positions, columns.length);
-      updateSubmit();
-    });
-    label.append(select);
-    mapping.querySelector('.mapping-fields').append(label);
-  });
-  mapping.hidden = false;
-}
-
-async function updateSelection(kind) {
-  const state = inputs[kind];
-  const { input, mapping, error, progress } = state;
-  const file = input.files[0];
-  const request = ++state.request;
-  clearResult();
-  state.table = null;
-  state.positions = [];
-  const selected = input.nextElementSibling;
-  selected.hidden = !file;
-  selected.querySelector('.filename').textContent = file?.name ?? '';
-  mapping.hidden = true;
-  for (const selector of ['thead', 'tbody', '.mapping-fields']) mapping.querySelector(selector).replaceChildren();
-  mapping.querySelector('.mapping-error').hidden = true;
-  error.hidden = true;
-  progress.hidden = !file;
-  updateSubmit();
-  if (!file) return;
-  try {
-    const table = await readTable(file);
-    if (request !== state.request) return;
-    state.table = table;
-    state.positions = detectColumns(table.columns, kind);
-    if (!validColumns(state.positions, table.columns.length)) showMapping(state, kind);
-  } catch (failure) {
-    if (request !== state.request) return;
-    error.textContent = failure.message;
-    error.hidden = false;
-  } finally {
-    if (request === state.request) {
-      progress.hidden = true;
-      updateSubmit();
-    }
-  }
-}
-
 for (const [kind, title] of Object.entries(kinds)) {
-  const fragment = get('picker').content.cloneNode(true);
-  const input = fragment.querySelector('input');
-  const label = fragment.querySelector('label');
-  const columns = fragment.querySelector('.columns');
-  input.id = 'file-' + kind;
-  columns.id = 'columns-' + kind;
-  input.setAttribute('aria-describedby', columns.id);
-  label.htmlFor = input.id;
-  label.textContent = title;
-  columns.textContent = 'Колонки демонстрационного шаблона: ' + templates[kind].join(', ') + '.';
-  input.addEventListener('change', () => updateSelection(kind));
-  fragment.querySelector('.remove').addEventListener('click', () => {
-    input.value = '';
-    updateSelection(kind);
-    input.focus();
+  const headings = templates[kind];
+  inputs[kind] = createPicker({
+    id: 'file-' + kind, title, headings,
+    fields: ['Номер платёжного поручения', ...headings.slice(1)],
+    onChange: () => {
+      clearResult();
+      submit.disabled = !Object.values(inputs).every(picker => picker.ready);
+      if (kind === 'report') orderForm.syncReport();
+    },
   });
-  inputs[kind] = {
-    input, request: 0, table: null, positions: [],
-    mapping: fragment.querySelector('.mapping'),
-    error: fragment.querySelector('.file-error'),
-    progress: fragment.querySelector('.file-progress'),
-  };
-  get('uploads').append(fragment);
+  get('uploads').append(inputs[kind].element);
   const sample = demoFile(kind);
   const link = get('demo-' + kind);
   link.href = URL.createObjectURL(sample);
   link.download = sample.name;
 }
+
+orderForm = initOrderForm(inputs.report, () => { exportError.hidden = true; });
+
+exportButton.addEventListener('click', async () => {
+  const current = comparison;
+  const orders = orderForm.result;
+  if (!current) return;
+  const filename = reportFilename();
+  const unchanged = () => current === comparison && orders === orderForm.result;
+  exportError.hidden = true;
+  exportButton.disabled = true;
+  try {
+    const bytes = await buildReport(current, orders);
+    if (!unchanged()) return;
+    const url = URL.createObjectURL(new Blob([bytes], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  } catch {
+    if (unchanged()) {
+      exportError.textContent = 'Не удалось создать Excel-отчёт. Попробуйте скачать его ещё раз.';
+      exportError.hidden = false;
+    }
+  } finally {
+    exportButton.disabled = false;
+  }
+});
 
 function drawRows() {
   if (!comparison) return;
@@ -191,9 +139,9 @@ demo.addEventListener('click', async () => {
   const keys = Object.keys(kinds);
   const files = keys.map(demoFile);
   try {
-    const tables = await Promise.all(files.map(readTable));
+    const tables = await Promise.all(files.map((file, index) => readTable(file, templates[keys[index]])));
     if (revision !== initialRevision) return;
-    const records = tables.map((table, index) => normalizeRows(table, detectColumns(table.columns, keys[index])));
+    const records = tables.map((table, index) => normalizeRows(table, detectColumns(table.columns, templates[keys[index]])));
     run(...records, files.map(file => file.name));
   } catch (error) {
     if (revision !== initialRevision) return;
@@ -211,9 +159,9 @@ get('upload').addEventListener('submit', event => {
   run(...states.map(({ table, positions }) => normalizeRows(table, positions)),
     states.map(({ input }) => input.files[0].name));
 });
-document.querySelector('.filters').addEventListener('change', drawRows);
+results.querySelector('.filters').addEventListener('change', drawRows);
 get('reset').addEventListener('click', () => {
   get('upload').reset();
-  for (const kind of Object.keys(inputs)) updateSelection(kind);
+  for (const picker of Object.values(inputs)) picker.update();
   inputs.report.input.focus();
 });
