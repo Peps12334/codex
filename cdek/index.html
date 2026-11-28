@@ -61,7 +61,6 @@
       <h2 id="order-result-title" tabindex="-1">Результат проверки заказов</h2>
       <p id="order-cutoff"></p>
       <p>«Найден в реестре» означает, что заказ включён в реестр. Поступление денег на счёт проверяется в сверке выплат.</p>
-      <p>Эти строки попадут на лист «Проверка заказов» в Excel-отчёте по выплатам.</p>
       <div class="summary" id="order-summary"></div>
       <div class="table-scroll order-table" tabindex="0" role="region" aria-label="Таблица проверки заказов">
         <table>
@@ -69,6 +68,10 @@
           <tbody id="order-rows"></tbody>
         </table>
       </div>
+      <div class="result-actions order-export">
+        <button id="export-orders" type="button">Скачать проверку заказов</button>
+      </div>
+      <p id="order-export-error" class="file-error" role="alert" hidden></p>
     </section>
 
     <section id="results" aria-labelledby="result-title" hidden>

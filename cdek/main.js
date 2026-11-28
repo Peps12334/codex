@@ -18,6 +18,8 @@ let comparison;
 let orderForm;
 const exportButton = get('export-excel');
 const exportError = get('export-error');
+const orderExportButton = get('export-orders');
+const orderExportError = get('order-export-error');
 let revision = 0;
 
 function money(value) {
@@ -58,18 +60,16 @@ for (const [kind, title] of Object.entries(kinds)) {
   link.download = sample.name;
 }
 
-orderForm = initOrderForm(inputs.report, () => { exportError.hidden = true; });
-
-exportButton.addEventListener('click', async () => {
-  const current = comparison;
-  const orders = orderForm.result;
-  if (!current) return;
-  const filename = reportFilename();
-  const unchanged = () => current === comparison && orders === orderForm.result;
+orderForm = initOrderForm(inputs.report, () => {
   exportError.hidden = true;
-  exportButton.disabled = true;
+  orderExportError.hidden = true;
+});
+
+async function downloadReport({ button, error, payouts, orders, filename, unchanged }) {
+  error.hidden = true;
+  button.disabled = true;
   try {
-    const bytes = await buildReport(current, orders);
+    const bytes = await buildReport(payouts, orders);
     if (!unchanged()) return;
     const url = URL.createObjectURL(new Blob([bytes], {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -81,12 +81,32 @@ exportButton.addEventListener('click', async () => {
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   } catch {
     if (unchanged()) {
-      exportError.textContent = 'Не удалось создать Excel-отчёт. Попробуйте скачать его ещё раз.';
-      exportError.hidden = false;
+      error.textContent = 'Не удалось создать Excel-отчёт. Попробуйте скачать его ещё раз.';
+      error.hidden = false;
     }
   } finally {
-    exportButton.disabled = false;
+    button.disabled = false;
   }
+}
+
+exportButton.addEventListener('click', () => {
+  const payouts = comparison;
+  const orders = orderForm.result;
+  if (!payouts) return;
+  downloadReport({
+    button: exportButton, error: exportError, payouts, orders, filename: reportFilename(),
+    unchanged: () => payouts === comparison && orders === orderForm.result,
+  });
+});
+
+orderExportButton.addEventListener('click', () => {
+  const orders = orderForm.result;
+  if (!orders) return;
+  downloadReport({
+    button: orderExportButton, error: orderExportError, orders,
+    filename: reportFilename(new Date(), 'proverka-zakazov-sdek'),
+    unchanged: () => orders === orderForm.result,
+  });
 });
 
 function drawRows() {

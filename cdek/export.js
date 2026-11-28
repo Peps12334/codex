@@ -21,9 +21,7 @@ function paymentRow({ expected, actual, status, delta, reason }) {
     rubles(actual?.amount), rubles(delta), reason];
 }
 
-export async function buildReport(payouts, orders) {
-  const { default: ExcelJS } = await import('exceljs/dist/exceljs.min.js');
-  const workbook = new ExcelJS.Workbook();
+function addPayments(workbook, payouts) {
   const differences = payouts.records.filter(row => row.status !== 'match').map(paymentRow);
   const pages = [
     sheet(workbook, 'Расхождения', paymentHeaders, paymentWidths, differences.length ? differences : [['Расхождений не найдено']]),
@@ -33,6 +31,12 @@ export async function buildReport(payouts, orders) {
     page.getColumn(2).numFmt = '@';
     for (const index of [5, 6, 7]) page.getColumn(index).numFmt = '0.00';
   }
+}
+
+export async function buildReport(payouts, orders) {
+  const { default: ExcelJS } = await import('exceljs/dist/exceljs.min.js');
+  const workbook = new ExcelJS.Workbook();
+  if (payouts) addPayments(workbook, payouts);
   if (orders) {
     const page = sheet(workbook, 'Проверка заказов', ['Номер накладной СДЭК', 'Дата вручения', 'Статус', 'Пояснение'],
       [28, 20, 44, 75], orders.records.map(({ id, date, status, reason }) => [id, date, orderStatuses[status], reason]));
@@ -41,7 +45,7 @@ export async function buildReport(payouts, orders) {
   return workbook.xlsx.writeBuffer();
 }
 
-export function reportFilename(now = new Date()) {
+export function reportFilename(now = new Date(), prefix = 'sverka-sdek') {
   const parts = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(value => String(value).padStart(2, '0'));
-  return `sverka-sdek-${parts.join('-')}.xlsx`;
+  return `${prefix}-${parts.join('-')}.xlsx`;
 }
