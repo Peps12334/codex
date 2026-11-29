@@ -42,8 +42,8 @@ export function initAccount() {
     get('account-note').textContent = text;
   }
   function render() {
-    document.documentElement.toggleAttribute('data-account-paused', paused);
-    get('public-demo-notice').hidden = !paused;
+    get('free-checks-note').hidden = !paused;
+    get('account-price-note').hidden = paused;
     get('login').hidden = !enabled || !!user;
     if (!enabled && dialog.open) dialog.close();
     get('logout').hidden = !user;
@@ -275,7 +275,12 @@ export function initAccount() {
   return async function runCheck(task) {
     await initialized;
     if (!task.current()) return;
-    if (paused) return task.fail(get('public-demo-notice').textContent);
+    if (paused) {
+      let result;
+      try { result = task.calculate(); }
+      catch (error) { return task.fail(error.message); }
+      return task.show(result);
+    }
     if (!enabled) return task.fail('Вход временно недоступен.');
     if (!user) return openLogin();
     if (busy || paymentBusy) return;

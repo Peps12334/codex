@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-account-paused>
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,8 +17,7 @@
           <button id="logout" type="button" class="secondary" hidden>Выйти</button>
         </div>
       </div>
-      <p class="own-check">Выберите отчёт СДЭК и выписку банка. Сервис покажет, какие суммы совпали и что нужно проверить.</p>
-      <p id="public-demo-notice">Доступно демо на примерах. Проверка своих файлов временно недоступна</p>
+      <p>Выберите отчёт СДЭК и выписку банка. Сервис покажет, какие суммы совпали и что нужно проверить.</p>
     </header>
     <dialog id="login-dialog" aria-labelledby="login-title">
       <form id="login-form">
@@ -47,12 +46,12 @@
       <div class="result-heading">
         <div>
           <h2>Файлы для сверки</h2>
-          <p class="own-check">Возьмите файлы за один период. Поддерживаются XLSX (первый лист) и CSV в UTF-8 (разделитель «;» или «,»). Данные обрабатываются в этой вкладке.</p>
+          <p>Возьмите файлы за один период. Поддерживаются XLSX (первый лист) и CSV в UTF-8 (разделитель «;» или «,»). Данные обрабатываются в этой вкладке.</p>
         </div>
         <button id="demo" type="button" class="secondary">Запустить демо сверки</button>
       </div>
-      <div class="uploads own-check" id="uploads"></div>
-      <button id="submit" class="own-check" disabled>Сверить выплаты</button>
+      <div class="uploads" id="uploads"></div>
+      <button id="submit" disabled>Сверить выплаты</button>
       <p class="check-credit" hidden></p>
       <button class="buy-check secondary" type="button" hidden>Купить 1 проверку за 49 ₽</button>
     </form>
@@ -67,7 +66,7 @@
         </div>
         <button id="order-demo" type="button" class="secondary">Запустить демо заказов</button>
       </div>
-      <div id="handover-picker" class="uploads own-check"></div>
+      <div id="handover-picker" class="uploads"></div>
       <p>Загрузите список только вручённых заказов с оплатой при получении. Даты принимаются в форматах ДД.ММ.ГГГГ, ГГГГ-ММ-ДД и как даты Excel.</p>
       <fieldset class="filters">
         <legend>Где искать номера накладных</legend>
@@ -138,7 +137,8 @@
 
     <section class="price" aria-labelledby="price-title">
       <h2 id="price-title">Цена</h2>
-      <p>Демо бесплатно.<span class="own-check"> Первая проверка своих файлов бесплатно после входа.<span id="purchase-price" hidden> Следующие — 49 ₽ за проверку.</span></span></p>
+      <p id="free-checks-note">Демо и проверка своих файлов бесплатны. Вход не нужен.</p>
+      <p id="account-price-note" hidden>Демо бесплатно. Первая проверка своих файлов бесплатно после входа.<span id="purchase-price" hidden> Следующие — 49 ₽ за проверку.</span></p>
     </section>
   </main>
   <template id="picker">
