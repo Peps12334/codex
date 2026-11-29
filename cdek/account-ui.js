@@ -23,6 +23,8 @@ export function initAccount() {
   const checkoutLink = get('checkout-link');
   const refreshPayment = get('refresh-payment');
   let user = null;
+  let enabled = false;
+  let paused = true;
   let payments = false;
   let busy = false;
   let paymentBusy = false;
@@ -40,7 +42,10 @@ export function initAccount() {
     get('account-note').textContent = text;
   }
   function render() {
-    get('login').hidden = !!user;
+    document.documentElement.toggleAttribute('data-account-paused', paused);
+    get('public-demo-notice').hidden = !paused;
+    get('login').hidden = !enabled || !!user;
+    if (!enabled && dialog.open) dialog.close();
     get('logout').hidden = !user;
     get('account-balance').hidden = !user;
     get('account-balance').textContent = user ? `Осталось проверок: ${user.balance}` : '';
@@ -69,6 +74,7 @@ export function initAccount() {
     render();
   }
   function openLogin() {
+    if (!enabled) return;
     if (!dialog.open) dialog.showModal();
     (get('code-field').hidden ? email : code).focus();
   }
@@ -92,7 +98,7 @@ export function initAccount() {
   async function signIn(action) {
     const button = get('login-submit');
     const resend = get('resend-code');
-    if (button.disabled || !loginForm.reportValidity()) return;
+    if (!enabled || button.disabled || !loginForm.reportValidity()) return;
     button.disabled = resend.disabled = true;
     email.readOnly = true;
     try {
@@ -181,12 +187,21 @@ export function initAccount() {
     finally { busy = false; render(); }
   });
 
-  const initialized = api().then(state => {
+  function applyState(state) {
     user = state.user;
     payments = state.payments;
+    paused = state.paused === true;
+    enabled = state.enabled === true;
+    if (paused) {
+      pending = undefined;
+      get('account-panel').hidden = true;
+    }
     render();
+  }
+  const initialized = api().then(state => {
+    applyState(state);
     if (paymentId && user) updatePayment('payment');
-    else if (paymentId) notice('Войдите, чтобы проверить статус оплаты.');
+    else if (paymentId && enabled) notice('Войдите, чтобы проверить статус оплаты.');
   }).catch(() => {});
 
   async function finish() {
@@ -254,14 +269,14 @@ export function initAccount() {
     if (!current || busy || paymentBusy) return;
     const state = await api().catch(() => null);
     if (!state || user !== current || busy || paymentBusy) return;
-    user = state.user;
-    payments = state.payments;
-    render();
+    applyState(state);
   });
   render();
   return async function runCheck(task) {
     await initialized;
     if (!task.current()) return;
+    if (paused) return task.fail(get('public-demo-notice').textContent);
+    if (!enabled) return task.fail('Вход временно недоступен.');
     if (!user) return openLogin();
     if (busy || paymentBusy) return;
     if (pending) return finish();

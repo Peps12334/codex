@@ -6,6 +6,30 @@ import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { createAccountHandler } from '../server/account.js';
 
+test('production defaults to demo-only and paused requests never reach upstream', async () => {
+  const env = {
+    VERCEL_ENV: 'production', CDEK_APP_ORIGIN: 'https://cdek.example.test',
+    SUPABASE_URL: 'https://db.example.test', SUPABASE_ANON_KEY: 'mock-anon',
+    SUPABASE_SERVICE_ROLE_KEY: 'mock-service',
+  };
+  let upstreamCalls = 0;
+  for (const settings of [env, { ...env, VERCEL_ENV: 'preview', CDEK_PUBLIC_SIGN_IN: 'paused' }]) {
+    const handler = createAccountHandler({ env: settings, request: () => { upstreamCalls++; throw new Error('Unexpected upstream request'); } });
+    for (const action of [null, 'send', 'verify', 'reserve', 'complete', 'release']) {
+      const res = { setHeader() {}, end(body) { this.data = JSON.parse(body); } };
+      await handler({
+        method: action ? 'POST' : 'GET', url: '/api/account',
+        headers: { cookie: 'cdek_session=' + 'a'.repeat(64), origin: env.CDEK_APP_ORIGIN, 'content-type': 'application/json' },
+        body: { action, email: 'synthetic@example.test', code: '123456', id: randomUUID() },
+      }, res);
+      assert.equal(res.statusCode, action ? 503 : 200);
+      assert.deepEqual(res.data, action ? { error: 'Вход временно недоступен.' } :
+        { enabled: false, paused: true, payments: false, user: null });
+    }
+  }
+  assert.equal(upstreamCalls, 0);
+});
+
 test('OTP, reservations, and verified test purchases', async t => {
   const db = new PGlite();
   t.after(() => db.close());
@@ -78,7 +102,8 @@ test('OTP, reservations, and verified test purchases', async t => {
 
   const origin = 'https://cdek.example.test';
   const handler = createAccountHandler({
-    env: { CDEK_APP_ORIGIN: origin, SUPABASE_URL: 'https://db.example.test', SUPABASE_ANON_KEY: 'mock-anon',
+    env: { VERCEL_ENV: 'production', CDEK_PUBLIC_SIGN_IN: 'enabled',
+      CDEK_APP_ORIGIN: origin, SUPABASE_URL: 'https://db.example.test', SUPABASE_ANON_KEY: 'mock-anon',
       SUPABASE_SERVICE_ROLE_KEY: 'mock-service', YOOKASSA_MODE: 'test', YOOKASSA_SHOP_ID: '123', YOOKASSA_TEST_SECRET_KEY: 'mock' },
     request: upstream,
   });

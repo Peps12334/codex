@@ -27,6 +27,8 @@ export function createAccountHandler({ env = process.env, request = fetch } = {}
   const supabase = env.SUPABASE_URL?.replace(/\/$/, '');
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
   const authKey = env.SUPABASE_ANON_KEY;
+  const paused = env.CDEK_PUBLIC_SIGN_IN === 'paused' ||
+    (env.VERCEL_ENV === 'production' && env.CDEK_PUBLIC_SIGN_IN !== 'enabled');
   const enabled = Boolean(origin && supabase && serviceKey && authKey);
   const sessionCookie = (value, maxAge) =>
     `${cookie}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${origin?.startsWith('https:') ? '; Secure' : ''}`;
@@ -93,6 +95,11 @@ export function createAccountHandler({ env = process.env, request = fetch } = {}
       res.end(JSON.stringify(value));
     };
     try {
+      if (paused) {
+        if (req.method === 'GET') return respond(200, { enabled: false, paused: true, payments: false, user: null });
+        if (req.method === 'POST') fail(503, 'Вход временно недоступен.');
+        fail(405, 'Метод не поддерживается.');
+      }
       if (req.method === 'GET') {
         const user = enabled ? await currentUser(req) : null;
         return respond(200, { enabled, payments: enabled && payments.enabled,

@@ -6,6 +6,8 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+[data-account-paused] .own-check,
+[data-account-paused] #handover-picker ~ * { display: none !important; }
 body { margin: 0; }
 main { width: min(76rem, calc(100% - 2rem)); margin: 0 auto; padding: clamp(2rem, 6vw, 5rem) 0; }
 header { margin-bottom: 2rem; }
